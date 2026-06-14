@@ -1,0 +1,17 @@
+{
+  "name": "Планер привычек и целей",
+  "short_name": "Планер",
+  "description": "Трекер привычек, задач и целей. Работает офлайн.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#14161B",
+  "theme_color": "#14161B",
+  "lang": "ru",
+  "icons": [
+    { "src": "./icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "./icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

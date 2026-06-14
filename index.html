@@ -1,0 +1,1099 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no" />
+<meta name="theme-color" content="#14161B" />
+<title>Планер</title>
+<link rel="manifest" href="./manifest.webmanifest" />
+<link rel="icon" href="./icon-192.png" />
+<link rel="apple-touch-icon" href="./icon-192.png" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="Планер" />
+<style>html,body{height:100%;margin:0;background:#14161B;overscroll-behavior:none;}#root{height:100%;}</style>
+<script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone@7/babel.min.js"></script>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel" data-presets="react">
+const { useState, useEffect, useMemo, useRef } = React;
+
+function Svg({ size = 24, color = "currentColor", strokeWidth = 2, children }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none"
+      stroke={color} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round">
+      {children}
+    </svg>
+  );
+}
+const Check = (p) => <Svg {...p}><polyline points="20 6 9 17 4 12" /></Svg>;
+const Plus = (p) => <Svg {...p}><path d="M5 12h14" /><path d="M12 5v14" /></Svg>;
+const Trash2 = (p) => <Svg {...p}><path d="M3 6h18" /><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" /><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" /><line x1="10" y1="11" x2="10" y2="17" /><line x1="14" y1="11" x2="14" y2="17" /></Svg>;
+const ChevronLeft = (p) => <Svg {...p}><polyline points="15 18 9 12 15 6" /></Svg>;
+const ChevronRight = (p) => <Svg {...p}><polyline points="9 18 15 12 9 6" /></Svg>;
+const Flame = (p) => <Svg {...p}><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.07-2.14-.22-4.05 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.15.43-2.29 1-3a2.5 2.5 0 0 0 2.5 2.5z" /></Svg>;
+const Target = (p) => <Svg {...p}><circle cx="12" cy="12" r="10" /><circle cx="12" cy="12" r="6" /><circle cx="12" cy="12" r="2" /></Svg>;
+const ListTodo = (p) => <Svg {...p}><rect x="3" y="5" width="6" height="6" rx="1" /><path d="m3 17 2 2 4-4" /><path d="M13 6h8" /><path d="M13 12h8" /><path d="M13 18h8" /></Svg>;
+const Sun = (p) => <Svg {...p}><circle cx="12" cy="12" r="4" /><path d="M12 2v2" /><path d="M12 20v2" /><path d="m4.93 4.93 1.41 1.41" /><path d="m17.66 17.66 1.41 1.41" /><path d="M2 12h2" /><path d="M20 12h2" /><path d="m6.34 17.66-1.41 1.41" /><path d="m19.07 4.93-1.41 1.41" /></Svg>;
+const Moon = (p) => <Svg {...p}><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z" /></Svg>;
+const Settings = (p) => <Svg {...p}><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" /></Svg>;
+const X = (p) => <Svg {...p}><path d="M18 6 6 18" /><path d="m6 6 12 12" /></Svg>;
+const Repeat = (p) => <Svg {...p}><path d="m17 2 4 4-4 4" /><path d="M3 11v-1a4 4 0 0 1 4-4h14" /><path d="m7 22-4-4 4-4" /><path d="M21 13v1a4 4 0 0 1-4 4H3" /></Svg>;
+const Share2 = (p) => <Svg {...p}><circle cx="18" cy="5" r="3" /><circle cx="6" cy="12" r="3" /><circle cx="18" cy="19" r="3" /><line x1="8.59" y1="13.51" x2="15.42" y2="17.49" /><line x1="15.41" y1="6.51" x2="8.59" y2="10.49" /></Svg>;
+const Download = (p) => <Svg {...p}><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 10 12 15 17 10" /><path d="M12 15V3" /></Svg>;
+const Camera = (p) => <Svg {...p}><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z" /><circle cx="12" cy="13" r="3" /></Svg>;
+const Send = (p) => <Svg {...p}><path d="m22 2-7 20-4-9-9-4Z" /><path d="M22 2 11 13" /></Svg>;
+const MessageCircle = (p) => <Svg {...p}><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" /></Svg>;
+
+
+
+/* ─────────────────────────── theme ─────────────────────────── */
+const T = {
+  bg: "var(--bg)",
+  bg2: "var(--bg2)",
+  bg3: "var(--bg3)",
+  line: "var(--line)",
+  text: "var(--text)",
+  sub: "var(--sub)",
+  faint: "var(--faint)",
+  accent: "var(--accent)",
+  accentDim: "var(--accent-dim)",
+  amber: "var(--amber)",
+  blue: "var(--blue)",
+  danger: "var(--danger)",
+};
+
+const STORE_KEY = "planner-state-v1";
+const WD = ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"];
+const MONTHS = ["Январь","Февраль","Март","Апрель","Май","Июнь","Июль",
+  "Август","Сентябрь","Октябрь","Ноябрь","Декабрь"];
+
+const PRIOS = [
+  { id: "urgent", label: "Срочно и важно", color: T.danger },
+  { id: "week", label: "На неделю", color: T.amber },
+  { id: "bg", label: "Фон", color: T.blue },
+];
+
+const pad = (n) => String(n).padStart(2, "0");
+const keyOf = (y, m, d) => `${y}-${pad(m + 1)}-${pad(d)}`;
+const daysIn = (y, m) => new Date(y, m + 1, 0).getDate();
+const isoWeekday = (y, m, d) => (new Date(y, m, d).getDay() + 6) % 7; // 0=Пн
+const uid = () => Math.random().toString(36).slice(2, 9);
+
+const CAT_COLORS = ["#36D6A0", "#6AA0F5", "#F5B544", "#C792EA", "#F1727A", "#5BD0C4"];
+const DEFAULT_CATS = [
+  { id: "work", name: "Цели по работе", color: "#6AA0F5" },
+  { id: "health", name: "Цели по здоровью", color: "#36D6A0" },
+  { id: "personal", name: "Личные цели", color: "#C792EA" },
+  { id: "finance", name: "Финансовые цели", color: "#F5B544" },
+];
+
+const DEFAULT = {
+  theme: "night",
+  profile: { name: "", avatar: "" },
+  habits: [
+    "Подъём в 6 утра", "Зарядка 30 минут", "Медитация", "Полезный завтрак",
+    "Планирование дня", "Проверить почту", "Прогулка", "Тренировка",
+    "Правильное питание", "Курс английского", "Чтение", "Здоровый сон",
+  ].map((name) => ({ id: uid(), name })),
+  checks: {},
+  tasks: [
+    { id: uid(), text: "Подготовить КП для партнёра", prio: "urgent", done: false },
+    { id: uid(), text: "Созвон с командой", prio: "week", done: false },
+    { id: uid(), text: "Разобрать входящие в CRM", prio: "bg", done: false },
+  ],
+  goalCats: DEFAULT_CATS,
+  goals: [
+    { id: uid(), title: "Закрыть 10 сделок за квартал", cur: 3, target: 10, unit: "сделок", catId: "work", deadline: "2026-09-30" },
+    { id: uid(), title: "Пробежать 100 км за месяц", cur: 20, target: 100, unit: "км", catId: "health", deadline: "2026-06-30" },
+  ],
+};
+
+const normalize = (s) => {
+  const st = { ...DEFAULT, ...s };
+  if (!st.profile) st.profile = { name: "", avatar: "" };
+  if (st.theme !== "day" && st.theme !== "night") st.theme = "night";
+  if (!Array.isArray(st.goalCats) || st.goalCats.length === 0) st.goalCats = DEFAULT_CATS;
+  const ids = st.goalCats.map((c) => c.id);
+  st.goals = (st.goals || []).map((g) => ({ ...g, catId: ids.includes(g.catId) ? g.catId : ids[0] }));
+  return st;
+};
+
+/* ─────────────────────────── app ─────────────────────────── */
+function App() {
+  const [state, setState] = useState(null);
+  const [tab, setTab] = useState("today");
+  const [showShare, setShowShare] = useState(false);
+  const [showSettings, setShowSettings] = useState(false);
+  const now = new Date();
+  const [vy, setVy] = useState(now.getFullYear());
+  const [vm, setVm] = useState(now.getMonth());
+  const loaded = useRef(false);
+
+  // load
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem(STORE_KEY);
+      if (raw) setState(normalize(JSON.parse(raw)));
+      else setState(DEFAULT);
+    } catch {
+      setState(DEFAULT);
+    } finally {
+      loaded.current = true;
+    }
+  }, []);
+
+  // save
+  useEffect(() => {
+    if (!loaded.current || !state) return;
+    const t = setTimeout(() => {
+      try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {}
+    }, 250);
+    return () => clearTimeout(t);
+  }, [state]);
+
+  if (!state) {
+    return (
+      <div className="app night" style={{ ...sx.root, alignItems: "center", justifyContent: "center" }}>
+        <Style />
+        <div style={{ color: T.sub }}>Загрузка…</div>
+      </div>
+    );
+  }
+
+  const todayKey = keyOf(now.getFullYear(), now.getMonth(), now.getDate());
+
+  const toggle = (dk, hid) =>
+    setState((s) => {
+      const day = { ...(s.checks[dk] || {}) };
+      if (day[hid]) delete day[hid]; else day[hid] = 1;
+      return { ...s, checks: { ...s.checks, [dk]: day } };
+    });
+
+  const streak = (hid) => {
+    let n = 0;
+    const d = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    // if today not done, start counting from yesterday
+    if (!state.checks[keyOf(d.getFullYear(), d.getMonth(), d.getDate())]?.[hid])
+      d.setDate(d.getDate() - 1);
+    while (state.checks[keyOf(d.getFullYear(), d.getMonth(), d.getDate())]?.[hid]) {
+      n++; d.setDate(d.getDate() - 1);
+    }
+    return n;
+  };
+
+  return (
+    <div className={"app " + (state.theme === "day" ? "day" : "night")} style={sx.root}>
+      <Style />
+      <div style={sx.frame}>
+        {tab === "today" && (
+          <Today state={state} now={now} todayKey={todayKey} toggle={toggle}
+            streak={streak} setState={setState} onShare={() => setShowShare(true)}
+            onSettings={() => setShowSettings(true)} />
+        )}
+        {tab === "habits" && (
+          <Habits state={state} setState={setState} vy={vy} vm={vm}
+            setVy={setVy} setVm={setVm} now={now} streak={streak} toggle={toggle} />
+        )}
+        {tab === "tasks" && <Tasks state={state} setState={setState} />}
+        {tab === "goals" && <Goals state={state} setState={setState} />}
+      </div>
+
+      <nav style={sx.nav}>
+        {[
+          ["today", Sun, "Сегодня"],
+          ["habits", Repeat, "Привычки"],
+          ["tasks", ListTodo, "Задачи"],
+          ["goals", Target, "Цели"],
+        ].map(([id, Icon, label]) => (
+          <button key={id} className="navbtn" onClick={() => setTab(id)}
+            style={{ color: tab === id ? T.accent : T.faint }}>
+            <Icon size={21} strokeWidth={2.1} />
+            <span style={{ fontSize: 11, fontWeight: 600 }}>{label}</span>
+          </button>
+        ))}
+      </nav>
+
+      {showShare && (
+        <ShareModal state={state} now={now} todayKey={todayKey} streak={streak}
+          onClose={() => setShowShare(false)} />
+      )}
+      {showSettings && (
+        <SettingsModal state={state} setState={setState}
+          onClose={() => setShowSettings(false)} />
+      )}
+    </div>
+  );
+}
+
+/* ─────────────────────────── TODAY ─────────────────────────── */
+function Today({ state, now, todayKey, toggle, streak, setState, onShare, onSettings }) {
+  const total = state.habits.length;
+  const done = state.habits.filter((h) => state.checks[todayKey]?.[h.id]).length;
+  const pct = total ? Math.round((done / total) * 100) : 0;
+  const bestStreak = Math.max(0, ...state.habits.map((h) => streak(h.id)));
+  const profile = state.profile || { name: "", avatar: "" };
+
+  const onAvatar = (e) => {
+    const f = e.target.files?.[0]; if (!f) return;
+    fileToAvatar(f, (url) => setState((s) => ({ ...s, profile: { ...(s.profile || {}), avatar: url } })));
+  };
+  const setName = (name) => setState((s) => ({ ...s, profile: { ...(s.profile || {}), name } }));
+
+  const greet = now.getHours() < 6 ? "Доброй ночи"
+    : now.getHours() < 12 ? "Доброе утро"
+    : now.getHours() < 18 ? "Добрый день" : "Добрый вечер";
+  const dateStr = `${now.getDate()} ${MONTHS[now.getMonth()].toLowerCase()}, ${WD[isoWeekday(now.getFullYear(), now.getMonth(), now.getDate())].toLowerCase()}`;
+
+  const topTasks = state.tasks.filter((t) => !t.done && t.prio !== "bg").slice(0, 4);
+
+  return (
+    <div style={sx.scroll}>
+      <div style={sx.profileRow}>
+        <label style={sx.avatar}>
+          <input type="file" accept="image/*" onChange={onAvatar} style={{ display: "none" }} />
+          {profile.avatar
+            ? <img src={profile.avatar} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+            : <Camera size={20} color={T.faint} />}
+          <span style={sx.avatarEdit}><Camera size={11} color="#10141a" /></span>
+        </label>
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <div style={{ color: T.sub, fontSize: 12 }}>{dateStr}</div>
+          <input className="nameinp" value={profile.name} placeholder={greet}
+            onChange={(e) => setName(e.target.value)} style={sx.nameInput} />
+        </div>
+        <button className="icbtn" onClick={onSettings} style={sx.iconBtn}>
+          <Settings size={19} color={T.sub} />
+        </button>
+        <button className="icbtn" onClick={onShare} style={sx.shareBtn}>
+          <Share2 size={20} color={T.accent} />
+        </button>
+      </div>
+
+      {/* signature ring */}
+      <div style={sx.heroCard}>
+        <Ring pct={pct} />
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <div style={{ fontSize: 13, color: T.sub }}>Привычки сегодня</div>
+          <div style={{ fontFamily: "var(--disp)", fontSize: 30, fontWeight: 700, lineHeight: 1.1 }}>
+            {done}<span style={{ color: T.faint, fontSize: 20 }}> / {total}</span>
+          </div>
+          <div style={sx.streakPill}>
+            <Flame size={14} color={T.amber} />
+            <span>Серия {bestStreak} {plural(bestStreak, "день", "дня", "дней")}</span>
+          </div>
+        </div>
+      </div>
+
+      <SectionTitle>Чек-лист на день</SectionTitle>
+      <div style={{ padding: "0 16px" }}>
+        {state.habits.map((h) => {
+          const on = !!state.checks[todayKey]?.[h.id];
+          return (
+            <button key={h.id} className="row" onClick={() => toggle(todayKey, h.id)}
+              style={{ ...sx.checkRow }}>
+              <span className="cbox" style={{
+                ...sx.cbox,
+                background: on ? T.accent : "transparent",
+                borderColor: on ? T.accent : T.line,
+              }}>
+                {on && <Check size={15} strokeWidth={3.2} color="#0c2a20" />}
+              </span>
+              <span style={{
+                fontSize: 15, fontWeight: 500,
+                color: on ? T.faint : T.text,
+                textDecoration: on ? "line-through" : "none",
+              }}>{h.name}</span>
+            </button>
+          );
+        })}
+      </div>
+
+      {topTasks.length > 0 && (
+        <>
+          <SectionTitle>Приоритетные задачи</SectionTitle>
+          <div style={{ padding: "0 16px 16px" }}>
+            {topTasks.map((t) => {
+              const c = PRIOS.find((p) => p.id === t.prio)?.color;
+              return (
+                <button key={t.id} className="row" style={sx.taskMini}
+                  onClick={() => setState((s) => ({
+                    ...s, tasks: s.tasks.map((x) => x.id === t.id ? { ...x, done: true } : x),
+                  }))}>
+                  <span style={{ width: 8, height: 8, borderRadius: 4, background: c, flexShrink: 0 }} />
+                  <span style={{ fontSize: 14, flex: 1, textAlign: "left" }}>{t.text}</span>
+                  <span style={{ ...sx.cbox, width: 22, height: 22, borderColor: T.line }} />
+                </button>
+              );
+            })}
+          </div>
+        </>
+      )}
+      <div style={{ height: 24 }} />
+    </div>
+  );
+}
+
+/* ─────────────────────────── HABITS ─────────────────────────── */
+function Habits({ state, setState, vy, vm, setVy, setVm, now, streak, toggle }) {
+  const [manage, setManage] = useState(false);
+  const [newHabit, setNewHabit] = useState("");
+  const dim = daysIn(vy, vm);
+  const days = Array.from({ length: dim }, (_, i) => i + 1);
+  const firstWd = isoWeekday(vy, vm, 1);
+
+  const totalCells = state.habits.length * dim;
+  const filled = state.habits.reduce((acc, h) => {
+    let c = 0;
+    for (let d = 1; d <= dim; d++) if (state.checks[keyOf(vy, vm, d)]?.[h.id]) c++;
+    return acc + c;
+  }, 0);
+  const pct = totalCells ? Math.round((filled / totalCells) * 100) : 0;
+
+  const nav = (dir) => {
+    let m = vm + dir, y = vy;
+    if (m < 0) { m = 11; y--; } if (m > 11) { m = 0; y++; }
+    setVm(m); setVy(y);
+  };
+  const isToday = (d) => vy === now.getFullYear() && vm === now.getMonth() && d === now.getDate();
+
+  const addHabit = () => {
+    const n = newHabit.trim(); if (!n) return;
+    setState((s) => ({ ...s, habits: [...s.habits, { id: uid(), name: n }] }));
+    setNewHabit("");
+  };
+  const delHabit = (id) =>
+    setState((s) => ({ ...s, habits: s.habits.filter((h) => h.id !== id) }));
+
+  return (
+    <div style={sx.scroll}>
+      <div style={sx.monthBar}>
+        <button className="icbtn" onClick={() => nav(-1)}><ChevronLeft size={20} /></button>
+        <div style={{ textAlign: "center" }}>
+          <div style={{ fontFamily: "var(--disp)", fontSize: 19, fontWeight: 700 }}>
+            {MONTHS[vm]}
+          </div>
+          <div style={{ fontSize: 12, color: T.sub }}>{vy}</div>
+        </div>
+        <button className="icbtn" onClick={() => nav(1)}><ChevronRight size={20} /></button>
+      </div>
+
+      <div style={sx.statRow}>
+        <Stat label="Прогресс месяца" value={`${pct}%`} accent={T.accent} />
+        <Stat label="Отметок" value={`${filled} / ${totalCells}`} />
+        <Stat label="Привычек" value={state.habits.length} />
+      </div>
+
+      {/* heatmap grid */}
+      <div style={{ padding: "4px 12px 0" }}>
+        <div className="gridscroll" style={sx.gridWrap}>
+          <div style={{ display: "inline-block", minWidth: "100%" }}>
+            <div style={{ display: "flex" }}>
+              <div style={{ ...sx.nameCell, ...sx.headName }}>Привычка</div>
+              {days.map((d) => (
+                <div key={d} style={{
+                  ...sx.dayHead,
+                  color: isToday(d) ? T.accent : (isoWeekday(vy, vm, d) >= 5 ? T.faint : T.sub),
+                }}>
+                  <div style={{ fontSize: 9 }}>{WD[isoWeekday(vy, vm, d)]}</div>
+                  <div style={{ fontWeight: 700, fontSize: 12 }}>{d}</div>
+                </div>
+              ))}
+            </div>
+            {state.habits.map((h) => (
+              <div key={h.id} style={{ display: "flex", alignItems: "center" }}>
+                <div style={sx.nameCell} title={h.name}>{h.name}</div>
+                {days.map((d) => {
+                  const dk = keyOf(vy, vm, d);
+                  const on = !!state.checks[dk]?.[h.id];
+                  return (
+                    <button key={d} onClick={() => toggle(dk, h.id)} className="cell"
+                      style={{
+                        ...sx.cell,
+                        background: on ? T.accent : T.bg3,
+                        outline: isToday(d) ? `1.5px solid ${T.accent}` : "none",
+                        outlineOffset: -1.5,
+                      }} />
+                  );
+                })}
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <SectionTitle right={
+        <button className="link" onClick={() => setManage((m) => !m)}>
+          {manage ? "Готово" : "Изменить"}
+        </button>
+      }>Мои привычки</SectionTitle>
+
+      <div style={{ padding: "0 16px 12px" }}>
+        {manage && (
+          <div style={sx.addRow}>
+            <input className="inp" value={newHabit} placeholder="Новая привычка…"
+              onChange={(e) => setNewHabit(e.target.value)}
+              onKeyDown={(e) => e.key === "Enter" && addHabit()} style={sx.input} />
+            <button className="addbtn" onClick={addHabit} style={sx.addBtn}><Plus size={18} /></button>
+          </div>
+        )}
+        {state.habits.map((h) => {
+          const st = streak(h.id);
+          let c = 0; for (let d = 1; d <= dim; d++) if (state.checks[keyOf(vy, vm, d)]?.[h.id]) c++;
+          const hp = Math.round((c / dim) * 100);
+          return (
+            <div key={h.id} style={sx.habitStat}>
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <div style={{ fontSize: 14, fontWeight: 500, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{h.name}</div>
+                <div style={sx.miniBarTrack}>
+                  <div style={{ ...sx.miniBarFill, width: `${hp}%` }} />
+                </div>
+              </div>
+              <div style={{ display: "flex", alignItems: "center", gap: 4, color: st ? T.amber : T.faint, fontSize: 13, fontWeight: 600, width: 44, justifyContent: "flex-end" }}>
+                <Flame size={13} />{st}
+              </div>
+              {manage && (
+                <button className="icbtn" onClick={() => delHabit(h.id)} style={{ color: T.danger }}>
+                  <Trash2 size={16} />
+                </button>
+              )}
+            </div>
+          );
+        })}
+      </div>
+      <div style={{ height: 16 }} />
+    </div>
+  );
+}
+
+/* ─────────────────────────── TASKS ─────────────────────────── */
+function Tasks({ state, setState }) {
+  const [drafts, setDrafts] = useState({});
+  const add = (prio) => {
+    const txt = (drafts[prio] || "").trim(); if (!txt) return;
+    setState((s) => ({ ...s, tasks: [...s.tasks, { id: uid(), text: txt, prio, done: false }] }));
+    setDrafts((d) => ({ ...d, [prio]: "" }));
+  };
+  const toggle = (id) => setState((s) => ({
+    ...s, tasks: s.tasks.map((t) => t.id === id ? { ...t, done: !t.done } : t),
+  }));
+  const del = (id) => setState((s) => ({ ...s, tasks: s.tasks.filter((t) => t.id !== id) }));
+
+  return (
+    <div style={sx.scroll}>
+      <div style={{ padding: "26px 20px 4px" }}>
+        <h1 style={sx.h1}>Задачи</h1>
+        <div style={{ color: T.sub, fontSize: 13 }}>Разложи по приоритетам</div>
+      </div>
+      {PRIOS.map((p) => {
+        const items = state.tasks.filter((t) => t.prio === p.id);
+        return (
+          <div key={p.id} style={{ padding: "16px 16px 0" }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 10 }}>
+              <span style={{ width: 10, height: 10, borderRadius: 5, background: p.color }} />
+              <span style={{ fontWeight: 700, fontSize: 14 }}>{p.label}</span>
+              <span style={{ color: T.faint, fontSize: 13 }}>{items.filter((t) => !t.done).length}</span>
+            </div>
+            {items.map((t) => (
+              <div key={t.id} className="row" style={sx.taskRow}>
+                <button className="cbox" onClick={() => toggle(t.id)} style={{
+                  ...sx.cbox, borderColor: t.done ? p.color : T.line,
+                  background: t.done ? p.color : "transparent",
+                }}>
+                  {t.done && <Check size={14} strokeWidth={3.2} color="#10141a" />}
+                </button>
+                <span style={{
+                  flex: 1, fontSize: 14,
+                  color: t.done ? T.faint : T.text,
+                  textDecoration: t.done ? "line-through" : "none",
+                }}>{t.text}</span>
+                <button className="icbtn" onClick={() => del(t.id)} style={{ color: T.faint }}>
+                  <X size={16} />
+                </button>
+              </div>
+            ))}
+            <div style={sx.addRow}>
+              <input className="inp" value={drafts[p.id] || ""} placeholder="Добавить задачу…"
+                onChange={(e) => setDrafts((d) => ({ ...d, [p.id]: e.target.value }))}
+                onKeyDown={(e) => e.key === "Enter" && add(p.id)} style={sx.input} />
+              <button className="addbtn" onClick={() => add(p.id)} style={{ ...sx.addBtn, background: p.color }}>
+                <Plus size={18} color="#10141a" />
+              </button>
+            </div>
+          </div>
+        );
+      })}
+      <div style={{ height: 24 }} />
+    </div>
+  );
+}
+
+/* ─────────────────────────── GOALS ─────────────────────────── */
+function Goals({ state, setState }) {
+  const cats = state.goalCats || [];
+  const [manageCats, setManageCats] = useState(false);
+  const [newCat, setNewCat] = useState("");
+  const [addingCat, setAddingCat] = useState(null);
+  const [draft, setDraft] = useState({ title: "", target: "", unit: "", deadline: "" });
+
+  const addGoal = (catId) => {
+    const title = draft.title.trim();
+    const target = parseFloat(draft.target);
+    if (!title || !target) return;
+    setState((s) => ({ ...s, goals: [...s.goals,
+      { id: uid(), title, cur: 0, target, unit: draft.unit.trim(), catId, deadline: draft.deadline || "" }] }));
+    setDraft({ title: "", target: "", unit: "", deadline: "" });
+    setAddingCat(null);
+  };
+  const bump = (id, d) => setState((s) => ({
+    ...s, goals: s.goals.map((g) => g.id === id
+      ? { ...g, cur: Math.max(0, Math.min(g.target, g.cur + d)) } : g),
+  }));
+  const delGoal = (id) => setState((s) => ({ ...s, goals: s.goals.filter((g) => g.id !== id) }));
+  const setDeadline = (id, deadline) => setState((s) => ({
+    ...s, goals: s.goals.map((g) => g.id === id ? { ...g, deadline } : g),
+  }));
+
+  const renameCat = (id, name) => setState((s) => ({
+    ...s, goalCats: s.goalCats.map((c) => c.id === id ? { ...c, name } : c),
+  }));
+  const colorCat = (id, color) => setState((s) => ({
+    ...s, goalCats: s.goalCats.map((c) => c.id === id ? { ...c, color } : c),
+  }));
+  const addCat = () => {
+    const n = newCat.trim(); if (!n) return;
+    const color = CAT_COLORS[cats.length % CAT_COLORS.length];
+    setState((s) => ({ ...s, goalCats: [...s.goalCats, { id: uid(), name: n, color }] }));
+    setNewCat("");
+  };
+  const delCat = (id) => {
+    if (cats.length <= 1) { window.alert("Нужна хотя бы одна категория"); return; }
+    if (!window.confirm("Удалить категорию? Её цели перейдут в первую категорию.")) return;
+    setState((s) => {
+      const rest = s.goalCats.filter((c) => c.id !== id);
+      const fb = rest[0].id;
+      return { ...s, goalCats: rest,
+        goals: s.goals.map((g) => g.catId === id ? { ...g, catId: fb } : g) };
+    });
+  };
+
+  return (
+    <div style={sx.scroll}>
+      <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between", padding: "26px 20px 4px" }}>
+        <div>
+          <h1 style={sx.h1}>Цели</h1>
+          <div style={{ color: T.sub, fontSize: 13 }}>Сгруппированы по типам</div>
+        </div>
+        <button className="link" onClick={() => setManageCats((m) => !m)}>
+          {manageCats ? "Готово" : "Категории"}
+        </button>
+      </div>
+
+      {manageCats ? (
+        <div style={{ padding: "12px 16px 0" }}>
+          {cats.map((c) => (
+            <div key={c.id} style={sx.catEdit}>
+              <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                <span style={{ width: 12, height: 12, borderRadius: 6, background: c.color || T.accent, flexShrink: 0 }} />
+                <input className="inp" value={c.name} onChange={(e) => renameCat(c.id, e.target.value)}
+                  style={{ ...sx.input, flex: 1 }} />
+                <button className="icbtn" onClick={() => delCat(c.id)} style={{ color: T.danger }}>
+                  <Trash2 size={16} />
+                </button>
+              </div>
+              <div style={{ display: "flex", gap: 8, marginTop: 10, paddingLeft: 20 }}>
+                {CAT_COLORS.map((col) => (
+                  <button key={col} onClick={() => colorCat(c.id, col)} style={{
+                    width: 22, height: 22, borderRadius: 11, background: col, cursor: "pointer", padding: 0,
+                    border: (c.color || T.accent) === col ? `2px solid ${T.text}` : "2px solid transparent",
+                  }} />
+                ))}
+              </div>
+            </div>
+          ))}
+          <div style={sx.addRow}>
+            <input className="inp" value={newCat} placeholder="Новая категория…"
+              onChange={(e) => setNewCat(e.target.value)}
+              onKeyDown={(e) => e.key === "Enter" && addCat()} style={sx.input} />
+            <button className="addbtn" onClick={addCat} style={sx.addBtn}><Plus size={18} color="#10141a" /></button>
+          </div>
+        </div>
+      ) : (
+        <div style={{ padding: "8px 16px 0" }}>
+          {cats.map((c) => {
+            const items = state.goals.filter((g) => g.catId === c.id);
+            const col = c.color || T.accent;
+            const cp = items.length
+              ? Math.round(items.reduce((a, g) => a + Math.min(100, (g.cur / g.target) * 100), 0) / items.length)
+              : 0;
+            return (
+              <div key={c.id} style={{ marginBottom: 22 }}>
+                <div style={{ marginBottom: 12 }}>
+                  <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                    <span style={{ width: 10, height: 10, borderRadius: 5, background: col }} />
+                    <span style={{ fontWeight: 700, fontSize: 15 }}>{c.name}</span>
+                    <span style={{ color: T.faint, fontSize: 13 }}>{items.length}</span>
+                    {items.length > 0 && (
+                      <span style={{ marginLeft: "auto", color: col, fontSize: 14, fontWeight: 700, fontFamily: "var(--disp)" }}>{cp}%</span>
+                    )}
+                  </div>
+                  {items.length > 0 && (
+                    <div style={{ ...sx.miniBarTrack, marginTop: 8 }}>
+                      <div style={{ ...sx.miniBarFill, width: `${cp}%`, background: col }} />
+                    </div>
+                  )}
+                </div>
+                {items.map((g) => {
+                  const p = Math.round((g.cur / g.target) * 100);
+                  return (
+                    <div key={g.id} style={sx.goalCard}>
+                      <div style={{ display: "flex", justifyContent: "space-between", gap: 10 }}>
+                        <div style={{ fontWeight: 600, fontSize: 15, flex: 1 }}>{g.title}</div>
+                        <button className="icbtn" onClick={() => delGoal(g.id)} style={{ color: T.faint }}>
+                          <Trash2 size={15} />
+                        </button>
+                      </div>
+                      <div style={{ display: "flex", alignItems: "baseline", gap: 6, margin: "8px 0 6px" }}>
+                        <span style={{ fontFamily: "var(--disp)", fontSize: 26, fontWeight: 700, color: col }}>{g.cur}</span>
+                        <span style={{ color: T.faint, fontSize: 14 }}>/ {g.target} {g.unit}</span>
+                        <span style={{ marginLeft: "auto", color: T.sub, fontSize: 13, fontWeight: 600 }}>{p}%</span>
+                      </div>
+                      <div style={sx.miniBarTrack}>
+                        <div style={{ ...sx.miniBarFill, width: `${p}%`, background: col }} />
+                      </div>
+                      <div style={{ display: "flex", gap: 8, marginTop: 12 }}>
+                        <button className="step" onClick={() => bump(g.id, -1)} style={sx.stepBtn}>−1</button>
+                        <button className="step" onClick={() => bump(g.id, 1)} style={{ ...sx.stepBtn, borderColor: col, color: col }}>+1</button>
+                      </div>
+                      <div style={sx.deadlineRow}>
+                        <input type="date" className="dateinp" value={g.deadline || ""}
+                          onChange={(e) => setDeadline(g.id, e.target.value)} style={sx.dateInput} />
+                        {(() => {
+                          const lab = deadlineLabel(daysLeft(g.deadline));
+                          return lab ? (
+                            <span style={{ marginLeft: "auto", fontSize: 12, fontWeight: 600, color: lab.over ? T.danger : T.sub }}>{lab.text}</span>
+                          ) : null;
+                        })()}
+                      </div>
+                    </div>
+                  );
+                })}
+                {addingCat === c.id ? (
+                  <div style={sx.goalForm}>
+                    <input className="inp" value={draft.title} autoFocus
+                      onChange={(e) => setDraft((d) => ({ ...d, title: e.target.value }))}
+                      placeholder="Название цели" style={{ ...sx.input, marginBottom: 8 }} />
+                    <div style={{ display: "flex", gap: 8 }}>
+                      <input className="inp" value={draft.target} inputMode="numeric"
+                        onChange={(e) => setDraft((d) => ({ ...d, target: e.target.value }))}
+                        placeholder="Сколько" style={{ ...sx.input, flex: 1 }} />
+                      <input className="inp" value={draft.unit}
+                        onChange={(e) => setDraft((d) => ({ ...d, unit: e.target.value }))}
+                        placeholder="Ед. (км, ₽…)" style={{ ...sx.input, flex: 1 }} />
+                    </div>
+                    <input type="date" className="dateinp" value={draft.deadline}
+                      onChange={(e) => setDraft((d) => ({ ...d, deadline: e.target.value }))}
+                      style={{ ...sx.input, marginTop: 8 }} />
+                    <div style={{ display: "flex", gap: 8, marginTop: 10 }}>
+                      <button className="step" onClick={() => { setAddingCat(null); setDraft({ title: "", target: "", unit: "", deadline: "" }); }}
+                        style={sx.stepBtn}>Отмена</button>
+                      <button className="addbtn" onClick={() => addGoal(c.id)}
+                        style={{ ...sx.fullBtn, flex: 1, marginTop: 0, background: col }}>Добавить</button>
+                    </div>
+                  </div>
+                ) : (
+                  <button className="addmini" onClick={() => { setAddingCat(c.id); setDraft({ title: "", target: "", unit: "", deadline: "" }); }}
+                    style={sx.addMini}>
+                    <Plus size={16} /> Добавить цель
+                  </button>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      )}
+      <div style={{ height: 24 }} />
+    </div>
+  );
+}
+
+/* ─────────────────────────── small parts ─────────────────────────── */
+function Ring({ pct }) {
+  const r = 34, c = 2 * Math.PI * r;
+  return (
+    <svg width="84" height="84" viewBox="0 0 84 84" style={{ flexShrink: 0 }}>
+      <circle cx="42" cy="42" r={r} fill="none" stroke={T.bg3} strokeWidth="8" />
+      <circle cx="42" cy="42" r={r} fill="none" stroke={T.accent} strokeWidth="8"
+        strokeLinecap="round" strokeDasharray={c}
+        strokeDashoffset={c * (1 - pct / 100)}
+        transform="rotate(-90 42 42)" style={{ transition: "stroke-dashoffset .5s ease" }} />
+      <text x="42" y="47" textAnchor="middle" fill={T.text}
+        style={{ fontFamily: "var(--disp)", fontSize: 20, fontWeight: 700 }}>{pct}%</text>
+    </svg>
+  );
+}
+function Stat({ label, value, accent }) {
+  return (
+    <div style={sx.statCard}>
+      <div style={{ fontFamily: "var(--disp)", fontSize: 18, fontWeight: 700, color: accent || T.text }}>{value}</div>
+      <div style={{ fontSize: 11, color: T.sub, marginTop: 2 }}>{label}</div>
+    </div>
+  );
+}
+function SectionTitle({ children, right }) {
+  return (
+    <div style={sx.sectionTitle}>
+      <span>{children}</span>{right}
+    </div>
+  );
+}
+function ResetButton({ setState }) {
+  return (
+    <div style={{ padding: "8px 16px 0" }}>
+      <button className="link" style={{ color: T.faint, fontSize: 12 }}
+        onClick={() => { if (window.confirm("Сбросить все данные планера?")) setState(DEFAULT); }}>
+        <Settings size={12} style={{ verticalAlign: -2, marginRight: 4 }} />
+        Сбросить данные
+      </button>
+    </div>
+  );
+}
+function daysLeft(deadline) {
+  if (!deadline) return null;
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const d = new Date(deadline + "T00:00:00");
+  return Math.round((d - today) / 86400000);
+}
+function deadlineLabel(n) {
+  if (n === null) return null;
+  if (n > 0) return { text: `осталось ${n} ${plural(n, "день", "дня", "дней")}`, over: false };
+  if (n === 0) return { text: "сегодня", over: false };
+  return { text: `просрочено на ${-n} ${plural(-n, "день", "дня", "дней")}`, over: true };
+}
+function plural(n, a, b, c) {
+  const m = n % 100, d = n % 10;
+  if (m > 10 && m < 20) return c;
+  if (d === 1) return a; if (d > 1 && d < 5) return b; return c;
+}
+
+/* ─────────────────────────── styles ─────────────────────────── */
+const sx = {
+  root: { display: "flex", flexDirection: "column", height: "100vh", background: T.bg, color: T.text, fontFamily: "var(--body)", overflow: "hidden" },
+  frame: { flex: 1, overflow: "hidden", display: "flex", flexDirection: "column" },
+  scroll: { flex: 1, overflowY: "auto", overflowX: "hidden" },
+  h1: { fontFamily: "var(--disp)", fontSize: 28, fontWeight: 700, margin: "2px 0 0", letterSpacing: "-0.5px" },
+  nav: { display: "flex", borderTop: `1px solid ${T.line}`, background: T.bg2, paddingBottom: "env(safe-area-inset-bottom)" },
+  heroCard: { display: "flex", alignItems: "center", gap: 18, margin: "10px 16px 4px", padding: 18, background: T.bg2, borderRadius: 20, border: `1px solid ${T.line}` },
+  streakPill: { display: "inline-flex", alignItems: "center", gap: 5, marginTop: 8, padding: "4px 10px", background: "rgba(245,181,68,0.12)", borderRadius: 20, fontSize: 12, color: T.amber, fontWeight: 600 },
+  sectionTitle: { display: "flex", justifyContent: "space-between", alignItems: "center", padding: "22px 20px 10px", fontSize: 13, fontWeight: 700, color: T.sub, textTransform: "uppercase", letterSpacing: "0.6px" },
+  checkRow: { display: "flex", alignItems: "center", gap: 14, width: "100%", padding: "13px 14px", marginBottom: 8, background: T.bg2, border: `1px solid ${T.line}`, borderRadius: 14, cursor: "pointer", textAlign: "left" },
+  cbox: { width: 24, height: 24, borderRadius: 8, border: `2px solid ${T.line}`, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, transition: "all .15s" },
+  taskMini: { display: "flex", alignItems: "center", gap: 12, width: "100%", padding: "12px 14px", marginBottom: 8, background: T.bg2, border: `1px solid ${T.line}`, borderRadius: 14, cursor: "pointer" },
+  monthBar: { display: "flex", alignItems: "center", justifyContent: "space-between", padding: "22px 20px 6px" },
+  statRow: { display: "flex", gap: 10, padding: "8px 16px 6px" },
+  statCard: { flex: 1, background: T.bg2, border: `1px solid ${T.line}`, borderRadius: 14, padding: "12px 10px", textAlign: "center" },
+  gridWrap: { overflowX: "auto", background: T.bg2, border: `1px solid ${T.line}`, borderRadius: 16, padding: 10 },
+  nameCell: { width: 96, minWidth: 96, fontSize: 11, color: T.text, paddingRight: 8, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", lineHeight: "22px" },
+  headName: { color: T.sub, fontWeight: 700, height: 30, lineHeight: "30px" },
+  dayHead: { width: 24, minWidth: 24, textAlign: "center", paddingBottom: 4 },
+  cell: { width: 22, height: 22, minWidth: 22, margin: 1, borderRadius: 6, border: "none", cursor: "pointer", padding: 0, transition: "background .12s, transform .08s" },
+  addRow: { display: "flex", gap: 8, marginTop: 6, marginBottom: 6 },
+  input: { flex: 1, background: T.bg3, border: `1px solid ${T.line}`, borderRadius: 12, padding: "11px 14px", color: T.text, fontSize: 14, outline: "none", fontFamily: "var(--body)" },
+  addBtn: { width: 44, background: T.accent, border: "none", borderRadius: 12, display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", color: "#10141a" },
+  habitStat: { display: "flex", alignItems: "center", gap: 12, padding: "10px 0", borderBottom: `1px solid ${T.line}` },
+  miniBarTrack: { height: 6, background: T.bg3, borderRadius: 4, marginTop: 7, overflow: "hidden" },
+  miniBarFill: { height: "100%", background: T.accent, borderRadius: 4, transition: "width .4s ease" },
+  taskRow: { display: "flex", alignItems: "center", gap: 12, padding: "11px 12px", marginBottom: 6, background: T.bg2, border: `1px solid ${T.line}`, borderRadius: 12 },
+  goalCard: { background: T.bg2, border: `1px solid ${T.line}`, borderRadius: 16, padding: 16, marginBottom: 12 },
+  stepBtn: { flex: 1, padding: "9px 0", background: T.bg3, border: `1px solid ${T.line}`, borderRadius: 10, color: T.text, fontWeight: 700, fontSize: 14, cursor: "pointer" },
+  goalForm: { background: T.bg2, border: `1px dashed ${T.line}`, borderRadius: 16, padding: 14, marginTop: 4 },
+  catEdit: { background: T.bg2, border: `1px solid ${T.line}`, borderRadius: 14, padding: 12, marginBottom: 10 },
+  addMini: { display: "flex", alignItems: "center", justifyContent: "center", gap: 6, width: "100%", padding: "11px 0", background: "transparent", border: `1px dashed ${T.line}`, borderRadius: 12, color: T.sub, fontSize: 14, fontWeight: 600, cursor: "pointer" },
+  deadlineRow: { display: "flex", alignItems: "center", gap: 8, marginTop: 12, paddingTop: 12, borderTop: `1px solid ${T.line}` },
+  dateInput: { background: T.bg3, border: `1px solid ${T.line}`, borderRadius: 8, color: T.text, fontSize: 13, fontFamily: "var(--body)", outline: "none", padding: "6px 8px" },
+  profileRow: { display: "flex", alignItems: "center", gap: 12, padding: "24px 18px 6px" },
+  avatar: { position: "relative", width: 54, height: 54, borderRadius: 27, background: T.bg3, border: `1px solid ${T.line}`, display: "flex", alignItems: "center", justifyContent: "center", overflow: "hidden", cursor: "pointer", flexShrink: 0 },
+  avatarEdit: { position: "absolute", right: -1, bottom: -1, width: 19, height: 19, borderRadius: 10, background: T.accent, display: "flex", alignItems: "center", justifyContent: "center", border: `2px solid ${T.bg}` },
+  nameInput: { width: "100%", background: "transparent", border: "none", color: T.text, fontFamily: "var(--disp)", fontSize: 23, fontWeight: 700, padding: 0, outline: "none", letterSpacing: "-0.4px" },
+  shareBtn: { width: 42, height: 42, borderRadius: 13, background: T.accentDim, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 },
+  overlay: { position: "fixed", inset: 0, background: "rgba(0,0,0,0.62)", display: "flex", alignItems: "flex-end", justifyContent: "center", zIndex: 50 },
+  sheet: { width: "100%", maxWidth: 460, background: T.bg2, borderTopLeftRadius: 22, borderTopRightRadius: 22, border: `1px solid ${T.line}`, padding: 18, maxHeight: "94vh", overflowY: "auto" },
+  preview: { borderRadius: 16, overflow: "hidden", border: `1px solid ${T.line}`, display: "flex", justifyContent: "center", alignItems: "center", background: T.bg },
+  shareMain: { width: "100%", marginTop: 14, padding: "13px 0", background: T.accent, border: "none", borderRadius: 13, color: "#10141a", fontWeight: 700, fontSize: 15, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: 8, fontFamily: "var(--body)" },
+  shareSec: { flex: 1, display: "flex", alignItems: "center", justifyContent: "center", gap: 6, padding: "11px 0", background: T.bg3, border: `1px solid ${T.line}`, borderRadius: 11, color: T.text, fontWeight: 600, fontSize: 13, cursor: "pointer" },
+  iconBtn: { width: 42, height: 42, borderRadius: 13, background: T.bg3, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 },
+  segment: { display: "flex", gap: 6, background: T.bg3, borderRadius: 13, padding: 5 },
+  segBtn: { flex: 1, display: "flex", alignItems: "center", justifyContent: "center", gap: 7, padding: "11px 0", border: "none", borderRadius: 9, fontWeight: 600, fontSize: 14, cursor: "pointer", fontFamily: "var(--body)" },
+  fullBtn: { width: "100%", marginTop: 10, padding: "12px 0", background: T.accent, border: "none", borderRadius: 12, color: "#10141a", fontWeight: 700, fontSize: 14, cursor: "pointer", fontFamily: "var(--body)" },
+};
+
+function Style() {
+  return (
+    <style>{`
+      @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&display=swap');
+      :root{
+        --disp:'Space Grotesk',system-ui,sans-serif;
+        --body:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+      }
+      .app.night{--bg:#14161B;--bg2:#1C2027;--bg3:#242A33;--line:#2F3742;--text:#EEF1F5;--sub:#969DAB;--faint:#5C6573;--accent:#36D6A0;--accent-dim:rgba(54,214,160,0.14);--amber:#F5B544;--blue:#6AA0F5;--danger:#F1727A;color-scheme:dark;}
+      .app.day{--bg:#F3F5F8;--bg2:#FFFFFF;--bg3:#EBEEF3;--line:#E0E4EA;--text:#171A20;--sub:#5F6877;--faint:#A2A9B6;--accent:#10B981;--accent-dim:rgba(16,185,129,0.12);--amber:#D98A12;--blue:#3B82F6;--danger:#DE4B57;color-scheme:light;}
+      *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+      button{font-family:var(--body);}
+      ::-webkit-scrollbar{width:0;height:6px;}
+      ::-webkit-scrollbar-thumb{background:${T.line};border-radius:3px;}
+      .navbtn{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;
+        background:none;border:none;padding:9px 0 8px;cursor:pointer;transition:color .15s;}
+      .icbtn{background:none;border:none;color:${T.sub};cursor:pointer;padding:6px;
+        display:flex;align-items:center;justify-content:center;border-radius:8px;transition:background .15s;}
+      .icbtn:hover{background:${T.bg3};}
+      .row:hover{border-color:${T.faint};}
+      .cell:hover{transform:scale(1.18);}
+      .cell:active{transform:scale(0.92);}
+      .cbox:active{transform:scale(0.88);}
+      .link{background:none;border:none;color:${T.accent};font-weight:600;font-size:13px;cursor:pointer;padding:0;}
+      .inp::placeholder{color:${T.faint};}
+      .inp:focus{border-color:${T.accent};}
+      .addbtn:active,.step:active,.navbtn:active{transform:scale(0.96);}
+      .addmini:hover{border-color:${T.faint};color:${T.text};}
+      .dateinp::-webkit-calendar-picker-indicator{cursor:pointer;}
+      .app.night .dateinp::-webkit-calendar-picker-indicator{filter:invert(0.7);}
+      .nameinp::placeholder{color:${T.sub};}
+      @media (prefers-reduced-motion: reduce){*{transition:none!important;}}
+    `}</style>
+  );
+}
+
+/* ─────────────────────────── profile + sharing ─────────────────────────── */
+function fileToAvatar(file, cb) {
+  const reader = new FileReader();
+  reader.onload = () => {
+    const img = new Image();
+    img.onload = () => {
+      const size = 256;
+      const c = document.createElement("canvas");
+      c.width = size; c.height = size;
+      const ctx = c.getContext("2d");
+      const scale = Math.max(size / img.width, size / img.height);
+      const w = img.width * scale, h = img.height * scale;
+      ctx.drawImage(img, (size - w) / 2, (size - h) / 2, w, h);
+      cb(c.toDataURL("image/jpeg", 0.85));
+    };
+    img.src = reader.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+function downloadDataUrl(url, name) {
+  const a = document.createElement("a");
+  a.href = url; a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+}
+
+function rrect(x, X, Y, W, H, r) {
+  if (W < 2 * r) r = W / 2; if (r < 0) r = 0;
+  x.beginPath();
+  x.moveTo(X + r, Y);
+  x.arcTo(X + W, Y, X + W, Y + H, r);
+  x.arcTo(X + W, Y + H, X, Y + H, r);
+  x.arcTo(X, Y + H, X, Y, r);
+  x.arcTo(X, Y, X + W, Y, r);
+  x.closePath();
+}
+
+function buildShareCanvas({ profile, pct, done, total, best, dateStr, goals }) {
+  return new Promise((resolve) => {
+    const W = 1080, H = 1920;
+    const cv = document.createElement("canvas");
+    cv.width = W; cv.height = H;
+    const x = cv.getContext("2d");
+
+    x.fillStyle = "#14161B"; x.fillRect(0, 0, W, H);
+    const grad = x.createRadialGradient(W / 2, 180, 0, W / 2, 180, 760);
+    grad.addColorStop(0, "rgba(54,214,160,0.18)");
+    grad.addColorStop(1, "rgba(54,214,160,0)");
+    x.fillStyle = grad; x.fillRect(0, 0, W, 1000);
+
+    const draw = (avatarImg) => {
+      const ax = W / 2, ay = 270, ar = 98;
+      x.save();
+      x.beginPath(); x.arc(ax, ay, ar, 0, Math.PI * 2); x.clip();
+      if (avatarImg) {
+        const s = Math.max((ar * 2) / avatarImg.width, (ar * 2) / avatarImg.height);
+        const w = avatarImg.width * s, h = avatarImg.height * s;
+        x.drawImage(avatarImg, ax - w / 2, ay - h / 2, w, h);
+      } else {
+        x.fillStyle = "#242A33"; x.fillRect(ax - ar, ay - ar, ar * 2, ar * 2);
+        x.fillStyle = "#5C6573"; x.font = "700 84px Arial";
+        x.textAlign = "center"; x.textBaseline = "middle";
+        x.fillText((profile.name || "?").slice(0, 1).toUpperCase(), ax, ay + 4);
+      }
+      x.restore();
+      x.lineWidth = 6; x.strokeStyle = "#36D6A0";
+      x.beginPath(); x.arc(ax, ay, ar + 7, 0, Math.PI * 2); x.stroke();
+
+      x.textAlign = "center"; x.textBaseline = "alphabetic";
+      x.fillStyle = "#EEF1F5"; x.font = "700 60px Arial";
+      x.fillText(profile.name || "Мой прогресс", W / 2, 460);
+      x.fillStyle = "#969DAB"; x.font = "400 36px Arial";
+      x.fillText(dateStr, W / 2, 520);
+
+      const cx = W / 2, cy = 840, r = 200, lw = 42;
+      x.lineWidth = lw; x.lineCap = "round";
+      x.strokeStyle = "#242A33";
+      x.beginPath(); x.arc(cx, cy, r, 0, Math.PI * 2); x.stroke();
+      x.strokeStyle = "#36D6A0";
+      x.beginPath(); x.arc(cx, cy, r, -Math.PI / 2, -Math.PI / 2 + (Math.PI * 2 * pct / 100)); x.stroke();
+      x.fillStyle = "#EEF1F5"; x.font = "700 150px Arial"; x.textBaseline = "middle";
+      x.fillText(pct + "%", cx, cy - 4);
+      x.fillStyle = "#969DAB"; x.font = "500 38px Arial"; x.textBaseline = "alphabetic";
+      x.fillText("привычек сегодня", cx, cy + 150);
+
+      x.font = "700 64px Arial"; x.fillStyle = "#EEF1F5";
+      x.fillText(`${done} / ${total}`, W / 2 - 240, 1230);
+      x.fillStyle = "#F5B544"; x.fillText(String(best), W / 2 + 240, 1230);
+      x.font = "500 34px Arial"; x.fillStyle = "#969DAB";
+      x.fillText("выполнено", W / 2 - 240, 1284);
+      x.fillText("дней серия", W / 2 + 240, 1284);
+
+      let gy = 1420;
+      (goals || []).slice(0, 3).forEach((g) => {
+        const gp = g.target ? Math.min(100, Math.round((g.cur / g.target) * 100)) : 0;
+        x.textAlign = "left"; x.fillStyle = "#EEF1F5"; x.font = "600 38px Arial";
+        let name = g.title || ""; if (name.length > 24) name = name.slice(0, 23) + "…";
+        x.fillText(name, 120, gy);
+        x.textAlign = "right"; x.fillStyle = "#36D6A0";
+        x.fillText(gp + "%", W - 120, gy);
+        const bx = 120, bw = W - 240, by = gy + 26;
+        x.fillStyle = "#242A33"; rrect(x, bx, by, bw, 18, 9); x.fill();
+        x.fillStyle = "#36D6A0"; rrect(x, bx, by, bw * gp / 100, 18, 9); x.fill();
+        gy += 140;
+      });
+
+      x.textAlign = "center"; x.fillStyle = "#5C6573"; x.font = "500 36px Arial";
+      x.fillText("Каждый день — шаг вперёд", W / 2, H - 130);
+      resolve(cv);
+    };
+
+    if (profile.avatar) {
+      const im = new Image();
+      im.onload = () => draw(im);
+      im.onerror = () => draw(null);
+      im.src = profile.avatar;
+    } else draw(null);
+  });
+}
+
+function ShareModal({ state, now, todayKey, streak, onClose }) {
+  const [img, setImg] = useState(null);
+  const canvasRef = useRef(null);
+  const profile = state.profile || { name: "", avatar: "" };
+  const total = state.habits.length;
+  const done = state.habits.filter((h) => state.checks[todayKey]?.[h.id]).length;
+  const pct = total ? Math.round((done / total) * 100) : 0;
+  const best = Math.max(0, ...state.habits.map((h) => streak(h.id)));
+  const dateStr = `${now.getDate()} ${MONTHS[now.getMonth()].toLowerCase()} ${now.getFullYear()}`;
+
+  useEffect(() => {
+    let alive = true;
+    buildShareCanvas({ profile, pct, done, total, best, dateStr, goals: state.goals })
+      .then((c) => { if (alive) { canvasRef.current = c; setImg(c.toDataURL("image/png")); } });
+    return () => { alive = false; };
+  }, []);
+
+  const share = () => {
+    const c = canvasRef.current; if (!c) return;
+    const text = `Мой прогресс сегодня: ${pct}% • серия ${best} ${plural(best, "день", "дня", "дней")}`;
+    c.toBlob(async (blob) => {
+      const file = new File([blob], "progress.png", { type: "image/png" });
+      try {
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({ files: [file], text }); return;
+        }
+        if (navigator.share) { await navigator.share({ text, title: "Мой прогресс" }); return; }
+      } catch (e) { if (e && e.name === "AbortError") return; }
+      downloadDataUrl(c.toDataURL("image/png"), "progress.png");
+    }, "image/png");
+  };
+  const download = () => img && downloadDataUrl(img, "progress.png");
+  const openText = (base) => {
+    const text = encodeURIComponent(`Мой прогресс сегодня: ${pct}%, серия ${best} ${plural(best, "день", "дня", "дней")}. Иду к целям!`);
+    window.open(base + text, "_blank");
+  };
+
+  return (
+    <div style={sx.overlay} onClick={onClose}>
+      <div style={sx.sheet} onClick={(e) => e.stopPropagation()}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 14 }}>
+          <span style={{ fontWeight: 700, fontSize: 17 }}>Поделиться прогрессом</span>
+          <button className="icbtn" onClick={onClose}><X size={20} /></button>
+        </div>
+        <div style={sx.preview}>
+          {img
+            ? <img src={img} alt="" style={{ maxHeight: "50vh", maxWidth: "100%", display: "block" }} />
+            : <div style={{ padding: 50, color: T.sub }}>Готовлю картинку…</div>}
+        </div>
+        <button className="addbtn" onClick={share} style={sx.shareMain}>
+          <Share2 size={18} /> Поделиться
+        </button>
+        <div style={{ display: "flex", gap: 8, marginTop: 8 }}>
+          <button className="step" onClick={download} style={sx.shareSec}><Download size={16} /> Сохранить</button>
+          <button className="step" onClick={() => openText("https://t.me/share/url?url=&text=")} style={sx.shareSec}><Send size={16} /> Telegram</button>
+          <button className="step" onClick={() => openText("https://wa.me/?text=")} style={sx.shareSec}><MessageCircle size={16} /> WhatsApp</button>
+        </div>
+        <div style={{ color: T.faint, fontSize: 12, textAlign: "center", marginTop: 12 }}>
+          Для Instagram сохрани картинку и выложи в Stories
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function SettingsModal({ state, setState, onClose }) {
+  const theme = state.theme || "night";
+  const setTheme = (t) => setState((s) => ({ ...s, theme: t }));
+  return (
+    <div style={sx.overlay} onClick={onClose}>
+      <div style={sx.sheet} onClick={(e) => e.stopPropagation()}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 18 }}>
+          <span style={{ fontWeight: 700, fontSize: 17 }}>Настройки</span>
+          <button className="icbtn" onClick={onClose}><X size={20} /></button>
+        </div>
+        <div style={{ fontSize: 13, color: T.sub, fontWeight: 700, marginBottom: 10, textTransform: "uppercase", letterSpacing: "0.5px" }}>
+          Тема оформления
+        </div>
+        <div style={sx.segment}>
+          {[["day", "Дневная", Sun], ["night", "Вечерняя", Moon]].map(([id, label, Icon]) => (
+            <button key={id} className="step" onClick={() => setTheme(id)} style={{
+              ...sx.segBtn,
+              background: theme === id ? T.accent : "transparent",
+              color: theme === id ? "#10141a" : T.text,
+            }}>
+              <Icon size={16} /> {label}
+            </button>
+          ))}
+        </div>
+        <div style={{ marginTop: 24, borderTop: `1px solid ${T.line}`, paddingTop: 16 }}>
+          <ResetButton setState={setState} />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+
+</script>
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", function () {
+    navigator.serviceWorker.register("./sw.js").catch(function () {});
+  });
+}
+</script>
+</body>
+</html>
